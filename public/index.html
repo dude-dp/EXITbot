@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nifty Exit Bot Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --accent-primary: #38bdf8;
+            --accent-secondary: #818cf8;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.15) 0, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(129, 140, 248, 0.15) 0, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(to right, var(--accent-primary), var(--accent-secondary));
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-dim);
+        }
+
+        .status-online .status-dot {
+            background: var(--success);
+            box-shadow: 0 0 10px var(--success);
+        }
+
+        .status-stopped .status-dot {
+            background: var(--danger);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .btn {
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            color: white;
+            width: 100%;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-start {
+            background: var(--success);
+        }
+
+        .btn-start:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4);
+        }
+
+        .btn-stop {
+            background: var(--danger);
+        }
+
+        .btn-stop:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-restart {
+            background: var(--warning);
+        }
+
+        .btn-restart:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn-auth {
+            background: transparent;
+            border: 1px solid var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .btn-auth:hover {
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        .log-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .log-viewer {
+            flex-grow: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.85rem;
+            overflow-y: auto;
+            color: #d1d5db;
+            line-height: 1.5;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+        }
+
+        .log-entry {
+            margin-bottom: 0.25rem;
+            border-left: 2px solid transparent;
+            padding-left: 0.5rem;
+        }
+
+        .log-info {
+            border-left-color: var(--accent-primary);
+        }
+
+        .log-error {
+            border-left-color: var(--danger);
+            color: #f87171;
+        }
+
+        .log-warn {
+            border-left-color: var(--warning);
+            color: #fbbf24;
+        }
+
+        .timestamp {
+            color: var(--text-dim);
+            margin-right: 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        @media (max-width: 850px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Nifty Exit Bot</h1>
+            <div id="statusBadge" class="status-badge status-stopped">
+                <div class="status-dot"></div>
+                <span id="statusText">Offline</span>
+            </div>
+        </header>
+
+        <div class="dashboard-grid">
+            <div class="card log-container">
+                <div class="log-header">
+                    <h2 style="font-size: 1rem; font-weight: 600;">System Logs</h2>
+                    <button class="btn btn-auth" style="width: auto; padding: 0.4rem 0.8rem; font-size: 0.75rem;"
+                        onclick="clearLogs()">Clear</button>
+                </div>
+                <div id="logViewer" class="log-viewer">
+                    <div class="log-entry">Waiting for connection...</div>
+                </div>
+            </div>
+
+            <div class="card controls">
+                <h2 style="font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem;">Bot Controls</h2>
+                <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                    <button id="refreshBtn" class="btn btn-auth" style="width: auto; padding: 0.5rem;" onclick="checkStatus()" title="Refresh Status">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"></path><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                    </button>
+                    <div style="flex-grow: 1;"></div>
+                </div>
+                <button id="startBtn" class="btn btn-start" onclick="controlBot('start')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    Start Bot
+                </button>
+                <button id="stopBtn" class="btn btn-stop" onclick="controlBot('stop')" disabled>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="6" y="6" width="12" height="12"></rect>
+                    </svg>
+                    Stop Bot
+                </button>
+                <button id="restartBtn" class="btn btn-restart" onclick="controlBot('restart')" disabled>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M23 4v6h-6"></path>
+                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                    </svg>
+                    Restart
+                </button>
+
+                <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 0.5rem 0;">
+
+                <h2 style="font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem;">Authentication</h2>
+                <a href="/" class="btn btn-auth" style="text-decoration: none;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3y-3.5 3.5">
+                        </path>
+                    </svg>
+                    Login to Upstox
+                </a>
+                <p style="font-size: 0.75rem; color: var(--text-dim); text-align: center; margin-top: 0.5rem;">
+                    Perform daily login to refresh access token.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const logViewer = document.getElementById('logViewer');
+        const statusBadge = document.getElementById('statusBadge');
+        const statusText = document.getElementById('statusText');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const restartBtn = document.getElementById('restartBtn');
+
+        function addLog(msg) {
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+
+            // Try to detect log level for coloring
+            if (msg.includes('[INFO]')) entry.classList.add('log-info');
+            if (msg.includes('[ERROR]')) entry.classList.add('log-error');
+            if (msg.includes('[WARN]')) entry.classList.add('log-warn');
+
+            // Format timestamp if present
+            msg = msg.replace(/^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})/, '<span class="timestamp">$1</span>');
+
+            entry.innerHTML = msg;
+            logViewer.appendChild(entry);
+            logViewer.scrollTop = logViewer.scrollHeight;
+        }
+
+        function clearLogs() {
+            logViewer.innerHTML = '';
+        }
+
+        socket.on('log', (data) => {
+            addLog(data);
+        });
+
+        socket.on('status', (status) => {
+            updateStatusUI(status);
+        });
+
+        function updateStatusUI(status) {
+            statusBadge.className = 'status-badge ' + (status === 'online' ? 'status-online' : 'status-stopped');
+            statusText.innerText = status.charAt(0).toUpperCase() + status.slice(1);
+
+            startBtn.disabled = (status === 'online');
+            stopBtn.disabled = (status !== 'online');
+            restartBtn.disabled = (status !== 'online');
+        }
+
+        async function checkStatus() {
+            try {
+                const res = await fetch('/status');
+                const data = await res.json();
+                updateStatusUI(data.status);
+            } catch (err) {
+                console.error('Status check failed', err);
+            }
+        }
+
+        async function controlBot(action) {
+            try {
+                const response = await fetch('/control', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action })
+                });
+                const result = await response.json();
+                if (!result.success) {
+                    addLog(`[ERROR] Control failed: ${result.error}`);
+                }
+            } catch (err) {
+                addLog(`[ERROR] Network error: ${err.message}`);
+            }
+        }
+
+        // Initial status check
+        fetch('/status')
+            .then(res => res.json())
+            .then(data => updateStatusUI(data.status))
+            .catch(err => console.error('Status check failed', err));
+    </script>
+</body>
+
+</html>
