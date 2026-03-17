@@ -3,9 +3,8 @@
 ## 🚀 Quick Launch
 
 1.  **Start the Dashboard Server**:
-    ```bash
     node server.js
-    ```
+    
 2.  **Access the UI**:
     Open [http://localhost:5000/dashboard](http://localhost:5000/dashboard) in your browser.
 

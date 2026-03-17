@@ -16,15 +16,27 @@ const roundToTick = (price) => {
     return Math.round(price * 20) / 20;
 };
 
-// Duplicate Guard: Store processed order IDs
-const processedOrders = new Set();
-const CLEANUP_INTERVAL = 10 * 60 * 1000; // 10 minutes
+const processedOrders = new Map(); // order_id -> timestamp
 
-// Cleanup duplicate guard periodically
+// Configuration from .env
+const EXIT_OFFSET = parseFloat(process.env.EXIT_OFFSET || '3.0');
+const SYMBOL_FILTER = process.env.SYMBOL_FILTER || 'NIFTY';
+const ORDER_TAG = process.env.ORDER_TAG || 'NiftyExitBot';
+const ORDER_VALIDITY = process.env.ORDER_VALIDITY || 'DAY';
+const CLEANUP_INTERVAL = parseInt(process.env.CLEANUP_INTERVAL || '10') * 60 * 1000;
+
+// Cleanup duplicate guard: evict entries older than CLEANUP_INTERVAL
 setInterval(() => {
-    logger.info('Cleaning up processed orders cache...');
-    processedOrders.clear();
-}, CLEANUP_INTERVAL);
+    const now = Date.now();
+    let count = 0;
+    for (const [id, ts] of processedOrders.entries()) {
+        if (now - ts > CLEANUP_INTERVAL) {
+            processedOrders.delete(id);
+            count++;
+        }
+    }
+    if (count > 0) logger.debug(`Evicted ${count} old entries from processed orders cache.`);
+}, 60 * 1000); // Check every minute
 
 /**
  * Place a SELL LIMIT order for Nifty exit
@@ -33,20 +45,20 @@ setInterval(() => {
 async function placeExitOrder(originalOrder) {
     const apiInstance = new UpstoxClient.OrderApi();
     const body = new UpstoxClient.PlaceOrderRequest();
-    
-    const exitPrice = roundToTick(originalOrder.average_price + 3.0);
-    
+
+    const exitPrice = roundToTick(originalOrder.average_price + EXIT_OFFSET);
+
     body.quantity = originalOrder.quantity;
     body.product = originalOrder.product;
-    body.validity = 'DAY';
+    body.validity = ORDER_VALIDITY;
     body.price = exitPrice;
-    body.tag = 'NiftyExitBot';
+    body.tag = ORDER_TAG;
     body.instrument_token = originalOrder.instrument_token;
     body.order_type = 'LIMIT';
     body.transaction_type = 'SELL';
-    body.disclosed_quantity = 0;
-    body.trigger_price = 0;
-    body.is_amo = false;
+    body.disclosed_quantity = Number(0);
+    body.trigger_price = Number(0);
+    body.is_amo = process.env.IS_AMO === 'true';
 
     try {
         // Wrap in Promise to avoid superagent .end() vs .then() conflict
@@ -57,6 +69,18 @@ async function placeExitOrder(originalOrder) {
             });
         });
         logger.info(`Placed EXIT order for ID: ${originalOrder.order_id}. New Order ID: ${response.data.order_id}. Target: ${exitPrice}`);
+
+        // Log-based Event Bus for dashboard
+        logger.info(`EVENT_ORDER:${JSON.stringify({
+            ts: new Date().toISOString().slice(0, 19).replace('T', ' '),
+            symbol: originalOrder.trading_symbol,
+            type: 'SELL', side: 'exit',
+            qty: originalOrder.quantity,
+            price: exitPrice,
+            entryPrice: originalOrder.average_price,
+            orderId: response.data.order_id,
+            status: 'PENDING'
+        })}`);
     } catch (error) {
         logger.error(`Failed to place exit order for ${originalOrder.order_id}: ${error.message}`);
     }
@@ -66,9 +90,12 @@ async function placeExitOrder(originalOrder) {
  * Initialize Portfolio Stream
  */
 async function initPortfolioStream() {
+    require('dotenv').config({ override: true });
+
     if (!process.env.ACCESS_TOKEN) {
         logger.error('ACCESS_TOKEN is missing. Please run auth_server.js first.');
-        process.exit(1);
+        setTimeout(initPortfolioStream, 10000);
+        return;
     }
 
     OAUTH2.accessToken = process.env.ACCESS_TOKEN;
@@ -82,10 +109,10 @@ async function initPortfolioStream() {
                 else resolve(data);
             });
         });
-        
+
         // Note: Field name is authorizedRedirectUri in response data
         const wsUrl = authResponse?.data?.authorizedRedirectUri;
-        
+
         if (!wsUrl) {
             throw new Error(`Auth response missing URL: ${JSON.stringify(authResponse)}`);
         }
@@ -97,8 +124,13 @@ async function initPortfolioStream() {
         });
 
         ws.on('message', (data) => {
-            const message = JSON.parse(data.toString());
-            handlePortfolioMessage(message);
+            try {
+                const message = JSON.parse(data.toString());
+                handlePortfolioMessage(message);
+            } catch (error) {
+                logger.error(`Error parsing or handling WebSocket message: ${error.message}`);
+                logger.debug(`Raw message data: ${data.toString()}`);
+            }
         });
 
         ws.on('error', (error) => {
@@ -111,7 +143,11 @@ async function initPortfolioStream() {
         });
 
     } catch (error) {
-        logger.error(`Failed to authorize Portfolio stream: ${error.message}`);
+        const detail = error.response?.text || error.message;
+        logger.error(`Failed to authorize Portfolio stream: ${detail}`);
+        if (detail.includes('401') || detail.toLowerCase().includes('unauthorized')) {
+            logger.error('CRITICAL: Your ACCESS_TOKEN is invalid or expired. Please Login via Dashboard again.');
+        }
         setTimeout(initPortfolioStream, 10000);
     }
 }
@@ -128,7 +164,7 @@ function handlePortfolioMessage(message) {
 
     // Filter for Filled BUY orders in NIFTY
     // Note: instrument_token for NIFTY varies, we'll check common patterns or segments
-    const isNifty = order.trading_symbol.includes('NIFTY');
+    const isNifty = order.trading_symbol.includes(SYMBOL_FILTER);
     const isFilled = order.status === 'filled';
     const isBuy = order.transaction_type === 'BUY';
 
@@ -138,7 +174,7 @@ function handlePortfolioMessage(message) {
             return;
         }
 
-        processedOrders.add(order.order_id);
+        processedOrders.set(order.order_id, Date.now());
         logger.info(`Detected new manual entry: ${order.trading_symbol} @ ${order.average_price}. Qty: ${order.quantity}`);
         placeExitOrder(order);
     }

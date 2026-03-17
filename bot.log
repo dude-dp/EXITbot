@@ -1,6 +1,56 @@
-2026-03-18 03:14:45 [INFO]: Dashboard server running at http://localhost:5000/dashboard
-2026-03-18 03:14:50 [INFO]: Dashboard client connected
-2026-03-18 03:14:57 [INFO]: Starting Nifty Exit Bot...
-2026-03-18 03:14:59 [INFO]: Connected to Portfolio Stream WebSocket
-2026-03-18 03:15:59 [INFO]: Starting Nifty Exit Bot...
-2026-03-18 03:16:01 [INFO]: Connected to Portfolio Stream WebSocket
+2026-03-18 03:59:07 [INFO]: Dashboard client connected
+2026-03-18 03:59:11 [ERROR]: Failed to authorize Portfolio stream: Unauthorized
+2026-03-18 03:59:21 [ERROR]: Failed to authorize Portfolio stream: Unauthorized
+2026-03-18 03:59:24 [INFO]: Auth redirect requested. API_KEY: Set, REDIRECT_URI: http://127.0.0.1:5000/callback
+2026-03-18 03:59:28 [INFO]: Access token obtained and saved to .env
+2026-03-18 03:59:28 [INFO]: Dashboard client connected
+2026-03-18 03:59:31 [ERROR]: Failed to authorize Portfolio stream: Unauthorized
+2026-03-18 03:59:42 [ERROR]: Failed to authorize Portfolio stream: Unauthorized
+2026-03-18 03:59:53 [ERROR]: Failed to authorize Portfolio stream: Unauthorized
+2026-03-18 04:00:03 [ERROR]: Failed to authorize Portfolio stream: Unauthorized
+2026-03-18 04:00:06 [INFO]: Dashboard request: restart NiftyExitBot
+2026-03-18 04:00:06 [INFO]: PM2 restart success for NiftyExitBot
+2026-03-18 04:00:07 [INFO]: Starting Nifty Exit Bot...
+2026-03-18 04:00:08 [INFO]: Dashboard request: restart NiftyExitBot
+2026-03-18 04:00:08 [INFO]: PM2 restart success for NiftyExitBot
+2026-03-18 04:00:09 [INFO]: Starting Nifty Exit Bot...
+2026-03-18 04:00:09 [INFO]: Dashboard request: restart NiftyExitBot
+2026-03-18 04:00:09 [INFO]: PM2 restart success for NiftyExitBot
+2026-03-18 04:00:10 [INFO]: Starting Nifty Exit Bot...
+2026-03-18 04:00:10 [INFO]: Dashboard request: restart NiftyExitBot
+2026-03-18 04:00:10 [INFO]: PM2 restart success for NiftyExitBot
+2026-03-18 04:00:11 [INFO]: Starting Nifty Exit Bot...
+2026-03-18 04:00:11 [INFO]: Connected to Portfolio Stream WebSocket
+2026-03-18 04:00:13 [INFO]: Dashboard request: restart NiftyExitBot
+2026-03-18 04:00:13 [INFO]: PM2 restart success for NiftyExitBot
+2026-03-18 04:00:13 [INFO]: Starting Nifty Exit Bot...
+2026-03-18 04:00:14 [INFO]: Connected to Portfolio Stream WebSocket
+2026-03-18 04:01:04 [INFO]: Dashboard request: stop NiftyExitBot
+2026-03-18 04:01:04 [INFO]: PM2 stop success for NiftyExitBot
+2026-03-18 04:03:32 [INFO]: Dashboard server running at http://localhost:5000/dashboard
+2026-03-18 04:03:32 [INFO]: Connected to PM2
+2026-03-18 04:03:37 [INFO]: Dashboard client connected
+2026-03-18 04:03:48 [INFO]: Dashboard request: start NiftyExitBot
+2026-03-18 04:03:48 [INFO]: PM2 start success for NiftyExitBot
+2026-03-18 04:03:48 [INFO]: Starting Nifty Exit Bot...
+2026-03-18 04:03:52 [INFO]: Connected to Portfolio Stream WebSocket
+2026-03-18 04:03:57 [INFO]: Dashboard request: stop NiftyExitBot
+2026-03-18 04:03:58 [INFO]: PM2 stop success for NiftyExitBot
+2026-03-18 04:05:54 [INFO]: Dashboard server running at http://localhost:5000/dashboard
+2026-03-18 04:05:54 [INFO]: Connected to PM2
+2026-03-18 04:05:58 [INFO]: Dashboard client connected
+2026-03-18 04:05:59 [INFO]: Dashboard client connected
+2026-03-18 04:08:01 [INFO]: Dashboard server running at http://localhost:5000/dashboard
+2026-03-18 04:08:01 [INFO]: Connected to PM2
+2026-03-18 04:08:05 [INFO]: Dashboard client connected
+2026-03-18 04:08:05 [INFO]: Dashboard client connected
+2026-03-18 04:08:18 [INFO]: Dashboard client connected
+2026-03-18 04:09:23 [INFO]: Dashboard server running at http://localhost:5000/dashboard
+2026-03-18 04:09:23 [INFO]: Connected to PM2
+2026-03-18 04:09:24 [INFO]: Dashboard client connected
+2026-03-18 04:09:25 [INFO]: Dashboard request: start NiftyExitBot
+2026-03-18 04:09:25 [INFO]: PM2 start success for NiftyExitBot
+2026-03-18 04:09:25 [INFO]: Starting Nifty Exit Bot...
+2026-03-18 04:09:27 [INFO]: Connected to Portfolio Stream WebSocket
+2026-03-18 04:09:29 [INFO]: Dashboard request: stop NiftyExitBot
+2026-03-18 04:09:29 [INFO]: PM2 stop success for NiftyExitBot

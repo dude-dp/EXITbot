@@ -4,399 +4,1679 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nifty Exit Bot Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <title>NiftyExitBot — Control Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Syne:wght@400;600;700&display=swap"
+        rel="stylesheet">
     <style>
         :root {
-            --bg-color: #0f172a;
-            --card-bg: rgba(30, 41, 59, 0.7);
-            --accent-primary: #38bdf8;
-            --accent-secondary: #818cf8;
-            --text-main: #f8fafc;
-            --text-dim: #94a3b8;
-            --success: #22c55e;
-            --danger: #ef4444;
-            --warning: #f59e0b;
+            --ink: #0d0e10;
+            --ink2: #1c1e22;
+            --ink3: #2a2d33;
+            --steel: #3d4149;
+            --muted: #636978;
+            --dim: #8a93a0;
+            --ghost: #b8c0cb;
+            --pale: #e8eaed;
+            --surface: #f4f5f7;
+            --bg: #fafbfc;
+            --white: #ffffff;
+            --up: #16a34a;
+            --up-bg: #dcfce7;
+            --up-border: #86efac;
+            --down: #dc2626;
+            --down-bg: #fee2e2;
+            --down-border: #fca5a5;
+            --warn: #d97706;
+            --warn-bg: #fef3c7;
+            --warn-border: #fcd34d;
+            --blue: #2563eb;
+            --blue-bg: #dbeafe;
+            --blue-border: #93c5fd;
+            --accent: #0f172a;
+            --accent2: #1e293b;
+            --mono: 'JetBrains Mono', monospace;
+            --display: 'Syne', sans-serif;
+            --radius: 10px;
+            --radius-sm: 6px;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.10), 0 2px 4px rgba(0, 0, 0, 0.06);
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Inter', sans-serif;
         }
 
         body {
-            background-color: var(--bg-color);
-            background-image:
-                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.15) 0, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(129, 140, 248, 0.15) 0, transparent 50%);
-            color: var(--text-main);
+            font-family: var(--display);
+            background: var(--bg);
+            color: var(--ink);
             min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            padding: 2rem;
+            font-size: 14px;
+            line-height: 1.5;
         }
 
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            width: 100%;
+        /* ── Layout ──────────────────────────────────────── */
+        .shell {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            grid-template-rows: 56px 1fr;
+            height: 100vh;
+            overflow: hidden;
         }
 
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 2rem;
-        }
-
-        h1 {
-            font-size: 1.5rem;
-            font-weight: 600;
-            background: linear-gradient(to right, var(--accent-primary), var(--accent-secondary));
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .status-badge {
-            padding: 0.5rem 1rem;
-            border-radius: 9999px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+        /* ── Top Bar ──────────────────────────────────────── */
+        .topbar {
+            grid-column: 1 / -1;
+            background: var(--accent);
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0 20px;
+            gap: 16px;
+            border-bottom: 1px solid #2d3748;
         }
 
-        .status-dot {
+        .logo {
+            font-family: var(--display);
+            font-weight: 700;
+            font-size: 15px;
+            color: #fff;
+            letter-spacing: 0.02em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-dot {
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            background: var(--text-dim);
+            background: #22d3ee;
+            box-shadow: 0 0 8px #22d3ee80;
+            animation: pulse 2s ease-in-out infinite;
         }
 
-        .status-online .status-dot {
-            background: var(--success);
-            box-shadow: 0 0 10px var(--success);
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .5
+            }
         }
 
-        .status-stopped .status-dot {
-            background: var(--danger);
+        .topbar-divider {
+            flex: 1;
         }
 
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: 1fr 300px;
-            gap: 1.5rem;
+        .market-badge {
+            font-family: var(--mono);
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            border: 1px solid #374151;
+            color: var(--ghost);
         }
 
-        .card {
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 1rem;
-            padding: 1.5rem;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        .market-badge.open {
+            border-color: #22d3ee40;
+            color: #22d3ee;
         }
 
-        .controls {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        .btn {
-            border: none;
-            padding: 0.75rem 1.5rem;
-            border-radius: 0.5rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            color: white;
-            width: 100%;
-        }
-
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .btn-start {
-            background: var(--success);
-        }
-
-        .btn-start:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4);
-        }
-
-        .btn-stop {
-            background: var(--danger);
-        }
-
-        .btn-stop:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
-        }
-
-        .btn-restart {
-            background: var(--warning);
-        }
-
-        .btn-restart:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
-        }
-
-        .btn-auth {
-            background: transparent;
-            border: 1px solid var(--accent-primary);
-            color: var(--accent-primary);
-        }
-
-        .btn-auth:hover {
-            background: rgba(56, 189, 248, 0.1);
-        }
-
-        .log-container {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            height: 600px;
-        }
-
-        .log-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-
-        .log-viewer {
-            flex-grow: 1;
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 0.5rem;
-            padding: 1rem;
-            font-family: 'Monaco', 'Consolas', monospace;
-            font-size: 0.85rem;
-            overflow-y: auto;
-            color: #d1d5db;
-            line-height: 1.5;
-            border: 1px solid rgba(0, 0, 0, 0.2);
-        }
-
-        .log-entry {
-            margin-bottom: 0.25rem;
-            border-left: 2px solid transparent;
-            padding-left: 0.5rem;
-        }
-
-        .log-info {
-            border-left-color: var(--accent-primary);
-        }
-
-        .log-error {
-            border-left-color: var(--danger);
+        .market-badge.closed {
+            border-color: #dc262640;
             color: #f87171;
         }
 
+        #clock {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--dim);
+            min-width: 64px;
+            text-align: right;
+        }
+
+        /* ── Sidebar ──────────────────────────────────────── */
+        .sidebar {
+            background: var(--accent2);
+            border-right: 1px solid #2d3748;
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow-y: auto;
+        }
+
+        .nav-section {
+            padding: 8px 16px 4px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #4b5563;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 16px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #94a3b8;
+            transition: all 0.15s;
+            border-left: 2px solid transparent;
+            user-select: none;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            color: #e2e8f0;
+        }
+
+        .nav-item.active {
+            background: rgba(34, 211, 238, 0.07);
+            color: #22d3ee;
+            border-left-color: #22d3ee;
+        }
+
+        .nav-item svg {
+            flex-shrink: 0;
+            opacity: 0.7;
+        }
+
+        .nav-item.active svg {
+            opacity: 1;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 16px;
+            border-top: 1px solid #2d3748;
+        }
+
+        /* ── Main ──────────────────────────────────────── */
+        .main {
+            overflow-y: auto;
+            background: var(--bg);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .page {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        /* ── Status Banner ──────────────────────────────────────── */
+        .status-banner {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 14px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border: 1px solid var(--pale);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .stat-value {
+            font-family: var(--mono);
+            font-size: 22px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        .stat-sub {
+            font-size: 11px;
+            color: var(--dim);
+        }
+
+        .stat-online .stat-value {
+            color: var(--up);
+        }
+
+        .stat-offline .stat-value {
+            color: var(--down);
+        }
+
+        .stat-warn .stat-value {
+            color: var(--warn);
+        }
+
+        /* ── Controls Row ──────────────────────────────────────── */
+        .controls-row {
+            background: var(--white);
+            border: 1px solid var(--pale);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .controls-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-right: 4px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            font-family: var(--display);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-decoration: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+        }
+
+        .btn svg {
+            flex-shrink: 0;
+        }
+
+        .btn-start {
+            background: var(--up);
+            color: #fff;
+        }
+
+        .btn-start:hover:not(:disabled) {
+            background: #15803d;
+        }
+
+        .btn-stop {
+            background: var(--down-bg);
+            color: var(--down);
+            border-color: var(--down-border);
+        }
+
+        .btn-stop:hover:not(:disabled) {
+            background: #fecaca;
+        }
+
+        .btn-restart {
+            background: var(--warn-bg);
+            color: var(--warn);
+            border-color: var(--warn-border);
+        }
+
+        .btn-restart:hover:not(:disabled) {
+            background: #fde68a;
+        }
+
+        .btn-ghost {
+            background: var(--surface);
+            color: var(--steel);
+            border-color: var(--pale);
+        }
+
+        .btn-ghost:hover {
+            background: var(--pale);
+        }
+
+        .btn-blue {
+            background: var(--blue-bg);
+            color: var(--blue);
+            border-color: var(--blue-border);
+        }
+
+        .btn-blue:hover {
+            background: #bfdbfe;
+        }
+
+        .spacer {
+            flex: 1;
+        }
+
+        /* ── Two-col layout ──────────────────────────────────────── */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 16px;
+        }
+
+        .three-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 14px;
+        }
+
+        /* ── Cards ──────────────────────────────────────── */
+        .card {
+            background: var(--white);
+            border: 1px solid var(--pale);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px 12px;
+            border-bottom: 1px solid var(--surface);
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .card-body {
+            padding: 14px 18px;
+        }
+
+        /* ── Log Viewer ──────────────────────────────────────── */
+        .log-wrap {
+            height: 380px;
+            overflow-y: auto;
+            padding: 12px;
+            background: #0d1117;
+            border-radius: var(--radius-sm);
+            margin: 0 14px 14px;
+        }
+
+        .log-line {
+            font-family: var(--mono);
+            font-size: 11.5px;
+            line-height: 1.75;
+            padding: 1px 4px;
+            border-radius: 3px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .log-line:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .log-ts {
+            color: #4a5568;
+        }
+
+        .log-info {
+            color: #63b3ed;
+        }
+
+        .log-info .log-level {
+            color: #63b3ed;
+        }
+
+        .log-error {
+            color: #fc8181;
+        }
+
+        .log-error .log-level {
+            color: #fc8181;
+        }
+
         .log-warn {
-            border-left-color: var(--warning);
-            color: #fbbf24;
+            color: #f6ad55;
         }
 
-        .timestamp {
-            color: var(--text-dim);
-            margin-right: 0.5rem;
-            font-size: 0.75rem;
+        .log-warn .log-level {
+            color: #f6ad55;
         }
 
+        .log-msg {
+            color: #a0aec0;
+        }
+
+        /* ── Trades Table ──────────────────────────────────────── */
+        .trade-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .trade-table th {
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 0 10px 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--surface);
+        }
+
+        .trade-table td {
+            padding: 9px 10px;
+            font-size: 12.5px;
+            border-bottom: 1px solid var(--surface);
+            color: var(--ink2);
+        }
+
+        .trade-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .trade-table tr:hover td {
+            background: var(--surface);
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 600;
+            font-family: var(--mono);
+        }
+
+        .pill-buy {
+            background: var(--blue-bg);
+            color: var(--blue);
+        }
+
+        .pill-sell {
+            background: var(--warn-bg);
+            color: var(--warn);
+        }
+
+        .pill-filled {
+            background: var(--up-bg);
+            color: var(--up);
+        }
+
+        .pill-pending {
+            background: var(--warn-bg);
+            color: var(--warn);
+        }
+
+        .pill-rejected {
+            background: var(--down-bg);
+            color: var(--down);
+        }
+
+        .mono {
+            font-family: var(--mono);
+        }
+
+        /* ── Config Form ──────────────────────────────────────── */
+        .config-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-label {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--steel);
+        }
+
+        .form-input {
+            font-family: var(--mono);
+            font-size: 13px;
+            padding: 8px 12px;
+            border: 1px solid var(--pale);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--ink);
+            transition: border-color 0.15s;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--blue);
+            background: var(--white);
+        }
+
+        .form-input.wide {
+            grid-column: 1 / -1;
+        }
+
+        .form-hint {
+            font-size: 10.5px;
+            color: var(--dim);
+            margin-top: -2px;
+        }
+
+        /* ── Toggle ──────────────────────────────────────── */
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--surface);
+        }
+
+        .toggle-row:last-child {
+            border-bottom: none;
+        }
+
+        .toggle-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .toggle-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .toggle-desc {
+            font-size: 11px;
+            color: var(--dim);
+        }
+
+        .toggle {
+            position: relative;
+            width: 36px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            inset: 0;
+            background: var(--pale);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .slider:before {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            left: 3px;
+            top: 3px;
+            background: var(--white);
+            border-radius: 50%;
+            transition: transform 0.2s;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .toggle input:checked+.slider {
+            background: var(--up);
+        }
+
+        .toggle input:checked+.slider:before {
+            transform: translateX(16px);
+        }
+
+        /* ── Auth Section ──────────────────────────────────────── */
+        .auth-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .auth-step {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--surface);
+            position: relative;
+        }
+
+        .auth-step:last-child {
+            border-bottom: none;
+        }
+
+        .step-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 1px solid var(--pale);
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--muted);
+            font-family: var(--mono);
+        }
+
+        .step-done .step-num {
+            background: var(--up-bg);
+            border-color: var(--up-border);
+            color: var(--up);
+        }
+
+        .step-body {
+            flex: 1;
+        }
+
+        .step-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 3px;
+        }
+
+        .step-desc {
+            font-size: 12px;
+            color: var(--dim);
+            line-height: 1.5;
+        }
+
+        /* ── Token display ──────────────────────────────────────── */
+        .token-display {
+            font-family: var(--mono);
+            font-size: 11px;
+            padding: 8px 12px;
+            background: var(--surface);
+            border: 1px solid var(--pale);
+            border-radius: var(--radius-sm);
+            color: var(--muted);
+            word-break: break-all;
+            margin-top: 6px;
+        }
+
+        /* ── Alert strip ──────────────────────────────────────── */
+        .alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 12.5px;
+            line-height: 1.5;
+        }
+
+        .alert-info {
+            background: var(--blue-bg);
+            color: var(--blue);
+            border: 1px solid var(--blue-border);
+        }
+
+        .alert-warn {
+            background: var(--warn-bg);
+            color: var(--warn);
+            border: 1px solid var(--warn-border);
+        }
+
+        .alert-success {
+            background: var(--up-bg);
+            color: var(--up);
+            border: 1px solid var(--up-border);
+        }
+
+        .alert-error {
+            background: var(--down-bg);
+            color: var(--down);
+            border: 1px solid var(--down-border);
+        }
+
+        /* ── Scrollbar ──────────────────────────────────────── */
         ::-webkit-scrollbar {
-            width: 8px;
+            width: 6px;
+            height: 6px;
         }
 
         ::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.05);
+            background: transparent;
         }
 
         ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 4px;
+            background: var(--pale);
+            border-radius: 3px;
         }
 
         ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.2);
+            background: var(--ghost);
         }
 
-        @media (max-width: 850px) {
-            .dashboard-grid {
-                grid-template-columns: 1fr;
-            }
+        .log-wrap::-webkit-scrollbar-thumb {
+            background: #2d3748;
+        }
+
+        .log-wrap::-webkit-scrollbar-thumb:hover {
+            background: #4a5568;
+        }
+
+        /* ── Empty state ──────────────────────────────────────── */
+        .empty {
+            padding: 32px;
+            text-align: center;
+            color: var(--dim);
+            font-size: 13px;
+        }
+
+        /* ── PnL spark ──────────────────────────────────────── */
+        .spark-bar {
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 30px;
+        }
+
+        .bar {
+            width: 6px;
+            border-radius: 2px;
+            background: var(--up-bg);
+        }
+
+        .bar.pos {
+            background: var(--up);
+            opacity: 0.7;
+        }
+
+        .bar.neg {
+            background: var(--down);
+            opacity: 0.7;
+        }
+        .up {
+            color: var(--up);
+            font-weight: 600;
+        }
+
+        .down {
+            color: var(--down);
+            font-weight: 600;
         }
     </style>
 </head>
 
 <body>
-    <div class="container">
-        <header>
-            <h1>Nifty Exit Bot</h1>
-            <div id="statusBadge" class="status-badge status-stopped">
-                <div class="status-dot"></div>
-                <span id="statusText">Offline</span>
+    <div class="shell">
+
+        <!-- ── Top Bar ── -->
+        <header class="topbar">
+            <div class="logo">
+                <div class="logo-dot"></div>
+                NiftyExitBot
             </div>
+            <span class="market-badge closed" id="mktBadge">NSE CLOSED</span>
+            <span id="mktCountdown"
+                style="font-size:12px;color:var(--dim);margin-left:8px;font-family:var(--mono)">—</span>
+            <div class="topbar-divider"></div>
+            <div id="clock"></div>
         </header>
 
-        <div class="dashboard-grid">
-            <div class="card log-container">
-                <div class="log-header">
-                    <h2 style="font-size: 1rem; font-weight: 600;">System Logs</h2>
-                    <button class="btn btn-auth" style="width: auto; padding: 0.4rem 0.8rem; font-size: 0.75rem;"
-                        onclick="clearLogs()">Clear</button>
-                </div>
-                <div id="logViewer" class="log-viewer">
-                    <div class="log-entry">Waiting for connection...</div>
-                </div>
+        <!-- ── Sidebar ── -->
+        <nav class="sidebar">
+            <div class="nav-section">Monitor</div>
+            <div class="nav-item active" onclick="showPage('overview')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7" />
+                    <rect x="14" y="3" width="7" height="7" />
+                    <rect x="14" y="14" width="7" height="7" />
+                    <rect x="3" y="14" width="7" height="7" />
+                </svg>
+                Overview
+            </div>
+            <div class="nav-item" onclick="showPage('logs')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                    <polyline points="10 9 9 9 8 9" />
+                </svg>
+                Live Logs
+            </div>
+            <div class="nav-item" onclick="showPage('trades')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
+                Trades
             </div>
 
-            <div class="card controls">
-                <h2 style="font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem;">Bot Controls</h2>
-                <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
-                    <button id="refreshBtn" class="btn btn-auth" style="width: auto; padding: 0.5rem;" onclick="checkStatus()" title="Refresh Status">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"></path><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            <div class="nav-section" style="margin-top:8px">Configure</div>
+            <div class="nav-item" onclick="showPage('config')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M19.07 4.93A10 10 0 0 0 2.93 19.07 10 10 0 0 0 19.07 4.93z" />
+                </svg>
+                Bot Config
+            </div>
+            <div class="nav-item" onclick="showPage('auth')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                Auth / Token
+            </div>
+
+            <div class="sidebar-bottom">
+                <div style="font-size:11px;color:#374151;font-family:var(--mono)">v1.0.0 · Node.js</div>
+            </div>
+        </nav>
+
+        <!-- ── Main ── -->
+        <main class="main">
+
+            <!-- ══ OVERVIEW PAGE ══ -->
+            <div class="page active" id="page-overview">
+
+                <!-- Status banner -->
+                <div class="status-banner">
+                    <div class="stat-card" id="stat-bot">
+                        <div class="stat-label">Bot Status</div>
+                        <div class="stat-value" id="botStatusVal">—</div>
+                        <div class="stat-sub" id="botStatusSub">Checking...</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Orders Today</div>
+                        <div class="stat-value mono" id="ordersToday">0</div>
+                        <div class="stat-sub" id="ordersSub">0 pending</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Last Signal</div>
+                        <div class="stat-value mono" style="font-size:15px" id="lastSignal">—</div>
+                        <div class="stat-sub" id="lastSignalSub">No entry detected</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Token Age</div>
+                        <div class="stat-value mono" id="tokenAge">—</div>
+                        <div class="stat-sub" id="tokenAgeSub">Last login: never</div>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="controls-row">
+                    <span class="controls-label">Bot Process</span>
+                    <button id="startBtn" class="btn btn-start" onclick="controlBot('start')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="5 3 19 12 5 21 5 3" />
+                        </svg>
+                        Start
                     </button>
-                    <div style="flex-grow: 1;"></div>
+                    <button id="stopBtn" class="btn btn-stop" onclick="controlBot('stop')" disabled>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="6" y="6" width="12" height="12" />
+                        </svg>
+                        Stop
+                    </button>
+                    <button id="restartBtn" class="btn btn-restart" onclick="controlBot('restart')" disabled>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <path d="M23 4v6h-6" />
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                        </svg>
+                        Restart
+                    </button>
+                    <div class="spacer"></div>
+                    <button class="btn btn-ghost" onclick="checkStatus()" title="Refresh status">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M23 4v6h-6" />
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                        </svg>
+                        Refresh
+                    </button>
+                    <a href="/auth/upstox" class="btn btn-blue">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                        Login Upstox
+                    </a>
                 </div>
-                <button id="startBtn" class="btn btn-start" onclick="controlBot('start')">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                    </svg>
-                    Start Bot
-                </button>
-                <button id="stopBtn" class="btn btn-stop" onclick="controlBot('stop')" disabled>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="6" y="6" width="12" height="12"></rect>
-                    </svg>
-                    Stop Bot
-                </button>
-                <button id="restartBtn" class="btn btn-restart" onclick="controlBot('restart')" disabled>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M23 4v6h-6"></path>
-                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-                    </svg>
-                    Restart
-                </button>
 
-                <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 0.5rem 0;">
+                <!-- Two columns: log + recent trades -->
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-title">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                    <polyline points="14 2 14 8 20 8" />
+                                </svg>
+                                Live Log Stream
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-ghost" style="padding:4px 10px;font-size:11px"
+                                    onclick="clearLogs()">Clear</button>
+                                <button class="btn btn-ghost" style="padding:4px 10px;font-size:11px" id="autoscrollBtn"
+                                    onclick="toggleAutoscroll()">↓ Auto</button>
+                            </div>
+                        </div>
+                        <div class="log-wrap" id="logViewer">
+                            <div class="log-line"><span class="log-ts">—</span> <span class="log-msg">Connecting to log
+                                    stream…</span></div>
+                        </div>
+                    </div>
 
-                <h2 style="font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem;">Authentication</h2>
-                <a href="/" class="btn btn-auth" style="text-decoration: none;">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path
-                            d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3y-3.5 3.5">
-                        </path>
-                    </svg>
-                    Login to Upstox
-                </a>
-                <p style="font-size: 0.75rem; color: var(--text-dim); text-align: center; margin-top: 0.5rem;">
-                    Perform daily login to refresh access token.
-                </p>
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-title">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                                </svg>
+                                Recent Orders
+                            </div>
+                        </div>
+                        <div class="card-body" style="padding:0">
+                            <table class="trade-table">
+                                <thead>
+                                    <tr>
+                                        <th>Symbol</th>
+                                        <th>Type</th>
+                                        <th>Qty</th>
+                                        <th>Price</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentOrdersBody">
+                                    <tr>
+                                        <td colspan="5" class="empty">No orders yet today</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /overview -->
+
+            <!-- ══ LOGS PAGE ══ -->
+            <div class="page" id="page-logs">
+                <div class="card" style="flex:1">
+                    <div class="card-head">
+                        <div class="card-title">Full Log Stream — bot.log</div>
+                        <div class="card-actions">
+                            <select id="logLevel" class="form-input" style="font-size:11px;padding:4px 8px;width:auto"
+                                onchange="filterLogs()">
+                                <option value="all">All levels</option>
+                                <option value="INFO">INFO</option>
+                                <option value="WARN">WARN</option>
+                                <option value="ERROR">ERROR</option>
+                            </select>
+                            <button class="btn btn-ghost" style="padding:4px 10px;font-size:11px"
+                                onclick="clearLogs()">Clear</button>
+                            <button class="btn btn-ghost" style="padding:4px 10px;font-size:11px"
+                                onclick="downloadLogs()">↓ Export</button>
+                        </div>
+                    </div>
+                    <div class="log-wrap" id="logViewerFull" style="height:calc(100vh - 220px)">
+                        <div class="log-line"><span class="log-msg">Log stream initialising…</span></div>
+                    </div>
+                </div>
             </div>
-        </div>
-    </div>
+
+            <!-- ══ TRADES PAGE ══ -->
+            <div class="page" id="page-trades">
+                <div class="three-col">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Exits Placed</div>
+                        <div class="stat-value mono" id="totalExits">0</div>
+                        <div class="stat-sub">Since bot started</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Detected Entries</div>
+                        <div class="stat-value mono" id="detectedEntries">0</div>
+                        <div class="stat-sub">BUY fills intercepted</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Duplicate Guards</div>
+                        <div class="stat-value mono" id="dupGuards">0</div>
+                        <div class="stat-sub">Orders skipped</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title">All Orders (Session)</div>
+                        <div class="card-actions">
+                            <button class="btn btn-ghost" style="padding:4px 10px;font-size:11px" onclick="syncAllOrders()">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px">
+                                    <path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                                </svg>
+                                Sync All
+                            </button>
+                            <select class="form-input" style="font-size:11px;padding:4px 8px;width:auto;margin-left:8px">
+                                <option>All symbols</option>
+                                <option>NIFTY</option>
+                                <option>BANKNIFTY</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body" style="padding:0">
+                        <table class="trade-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Symbol</th>
+                                    <th>Type</th>
+                                    <th>Qty</th>
+                                    <th>Avg Price</th>
+                                    <th>PnL</th>
+                                    <th>Status</th>
+                                    <th>Order ID</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allOrdersBody">
+                                <tr>
+                                    <td colspan="8" class="empty">No trades recorded this session</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ CONFIG PAGE ══ -->
+            <div class="page" id="page-config">
+
+                <div class="alert alert-info">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        style="flex-shrink:0;margin-top:1px">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    <span>Config changes take effect after restarting the bot. Values are saved to <code
+                            style="font-family:var(--mono)">.env</code>.</span>
+                </div>
+
+                <div class="two-col" style="grid-template-columns:1fr 1fr">
+
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-title">Exit Strategy</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="config-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Exit Offset (₹)</label>
+                                    <input class="form-input" type="number" value="3.00" step="0.05" id="cfg-offset">
+                                    <div class="form-hint">Added to average fill price for limit sell</div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Tick Size</label>
+                                    <input class="form-input" type="number" value="0.05" step="0.05" id="cfg-tick"
+                                        readonly>
+                                    <div class="form-hint">NIFTY tick = 0.05 (read-only)</div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Symbol Filter</label>
+                                    <input class="form-input" type="text" value="NIFTY" id="cfg-symbol">
+                                    <div class="form-hint">Case-insensitive substring match</div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Validity</label>
+                                    <input class="form-input" type="text" value="DAY" id="cfg-validity">
+                                    <div class="form-hint">DAY or IOC</div>
+                                </div>
+                                <div class="form-group wide">
+                                    <label class="form-label">Order Tag</label>
+                                    <input class="form-input" type="text" value="NiftyExitBot" id="cfg-tag">
+                                    <div class="form-hint">Tag attached to all exit orders placed by bot</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-title">Behaviour Flags</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="toggle-row">
+                                <div class="toggle-info">
+                                    <div class="toggle-name">Duplicate Guard</div>
+                                    <div class="toggle-desc">Prevent re-processing the same order ID</div>
+                                </div>
+                                <label class="toggle"><input type="checkbox" checked><span
+                                        class="slider"></span></label>
+                            </div>
+                            <div class="toggle-row">
+                                <div class="toggle-info">
+                                    <div class="toggle-name">Auto-Reconnect</div>
+                                    <div class="toggle-desc">Reconnect WebSocket on disconnect</div>
+                                </div>
+                                <label class="toggle"><input type="checkbox" checked><span
+                                        class="slider"></span></label>
+                            </div>
+                            <div class="toggle-row">
+                                <div class="toggle-info">
+                                    <div class="toggle-name">AMO Mode</div>
+                                    <div class="toggle-desc">Mark exit orders as After Market Orders</div>
+                                </div>
+                                <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+                            </div>
+                            <div class="toggle-row">
+                                <div class="toggle-info">
+                                    <div class="toggle-name">Debug Logging</div>
+                                    <div class="toggle-desc">Enable verbose debug log output</div>
+                                </div>
+                                <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+                            </div>
+                        </div>
+                        <div class="card-body" style="padding-top:0">
+                            <button class="btn btn-start" style="width:100%;justify-content:center"
+                                onclick="saveConfig()">Save &amp; Restart Bot</button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title">PM2 / Process Settings</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="config-grid">
+                            <div class="form-group">
+                                <label class="form-label">Max Memory Restart (MB)</label>
+                                <input class="form-input" type="number" value="200">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Cleanup Interval (min)</label>
+                                <input class="form-input" type="number" value="10">
+                                <div class="form-hint">How often the duplicate order cache clears</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Reconnect Delay (s)</label>
+                                <input class="form-input" type="number" value="5">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Auth Retry Delay (s)</label>
+                                <input class="form-input" type="number" value="10">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /config -->
+
+            <!-- ══ AUTH PAGE ══ -->
+            <div class="page" id="page-auth">
+
+                <div id="tokenAlert"></div>
+
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-title">Daily Login Flow</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="auth-steps">
+                                <div class="auth-step step-done">
+                                    <div class="step-num">✓</div>
+                                    <div class="step-body">
+                                        <div class="step-title">Configure API Credentials</div>
+                                        <div class="step-desc">API_KEY, API_SECRET and REDIRECT_URI must be set in <code
+                                                style="font-family:var(--mono)">.env</code>. Done once on setup.</div>
+                                    </div>
+                                </div>
+                                <div class="auth-step" id="step2">
+                                    <div class="step-num">2</div>
+                                    <div class="step-body">
+                                        <div class="step-title">Authorize with Upstox</div>
+                                        <div class="step-desc">Opens the Upstox OAuth dialog. Login with your broker
+                                            credentials. You'll be redirected back automatically.</div>
+                                        <div style="margin-top:10px">
+                                            <a href="/auth/upstox" class="btn btn-blue">Open Upstox Login →</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="auth-step" id="step3">
+                                    <div class="step-num">3</div>
+                                    <div class="step-body">
+                                        <div class="step-title">Token Saved Automatically</div>
+                                        <div class="step-desc">On successful redirect the server writes ACCESS_TOKEN to
+                                            <code style="font-family:var(--mono)">.env</code> and hot-reloads it.
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="auth-step">
+                                    <div class="step-num">4</div>
+                                    <div class="step-body">
+                                        <div class="step-title">Restart Bot</div>
+                                        <div class="step-desc">After login, restart the bot to pick up the new token.
+                                        </div>
+                                        <div style="margin-top:10px">
+                                            <button class="btn btn-restart" onclick="controlBot('restart')"
+                                                id="restartAfterAuth" disabled>Restart Now</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-title">Current Token</div>
+                        </div>
+                        <div class="card-body" style="display:flex;flex-direction:column;gap:14px">
+                            <div>
+                                <div class="form-label" style="margin-bottom:6px">ACCESS_TOKEN</div>
+                                <div class="token-display" id="tokenDisplay">Not loaded</div>
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                                <div class="stat-card" style="box-shadow:none">
+                                    <div class="stat-label">Token Age</div>
+                                    <div class="stat-value mono" style="font-size:18px" id="tokenAgePage">—</div>
+                                </div>
+                                <div class="stat-card" style="box-shadow:none">
+                                    <div class="stat-label">Expires</div>
+                                    <div class="stat-value mono" style="font-size:18px" id="tokenExpiry">~EOD</div>
+                                </div>
+                            </div>
+                            <div class="alert alert-warn">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" style="flex-shrink:0;margin-top:1px">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <line x1="12" y1="8" x2="12" y2="12" />
+                                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                                </svg>
+                                <span>Upstox access tokens expire at end of trading day. Login fresh each morning before
+                                    market open (9:15 IST).</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /auth -->
+
+        </main>
+    </div><!-- /shell -->
 
     <script src="/socket.io/socket.io.js"></script>
     <script>
+        /* ─── State ─────────────────────────────────────── */
+        let autoscroll = true;
+        let allLogs = [];
+        let currentLevel = 'all';
         const socket = io();
-        const logViewer = document.getElementById('logViewer');
-        const statusBadge = document.getElementById('statusBadge');
-        const statusText = document.getElementById('statusText');
-        const startBtn = document.getElementById('startBtn');
-        const stopBtn = document.getElementById('stopBtn');
-        const restartBtn = document.getElementById('restartBtn');
 
-        function addLog(msg) {
-            const entry = document.createElement('div');
-            entry.className = 'log-entry';
+        /* ─── Clock + Market Hours ─────────────────────── */
+        async function updateMarketStatus() {
+            try {
+                const r = await fetch('/market-status');
+                const d = await r.json();
+                const badge = document.getElementById('mktBadge');
+                const countdownEl = document.getElementById('mktCountdown');
 
-            // Try to detect log level for coloring
-            if (msg.includes('[INFO]')) entry.classList.add('log-info');
-            if (msg.includes('[ERROR]')) entry.classList.add('log-error');
-            if (msg.includes('[WARN]')) entry.classList.add('log-warn');
+                badge.textContent = d.status === 'OPEN' ? 'NSE OPEN' : 'NSE CLOSED';
+                badge.className = `market-badge ${d.status.toLowerCase()}`;
+                if (countdownEl) countdownEl.textContent = d.countdown;
+            } catch (e) {
+                console.error('Market status error:', e);
+            }
+        }
 
-            // Format timestamp if present
-            msg = msg.replace(/^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})/, '<span class="timestamp">$1</span>');
+        function updateClock() {
+            const now = new Date();
+            const ist = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+            document.getElementById('clock').textContent =
+                ist.toTimeString().slice(0, 8) + ' IST';
+        }
 
-            entry.innerHTML = msg;
-            logViewer.appendChild(entry);
-            logViewer.scrollTop = logViewer.scrollHeight;
+        setInterval(updateClock, 1000);
+        setInterval(updateMarketStatus, 60000);
+        updateClock();
+        updateMarketStatus();
+
+        /* ─── Navigation ─────────────────────────────────── */
+        function showPage(name) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('page-' + name).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => {
+                if (n.getAttribute('onclick') && n.getAttribute('onclick').includes(name))
+                    n.classList.add('active');
+            });
+        }
+
+        /* ─── Log Rendering ─────────────────────────────── */
+        function parseLine(raw) {
+            const m = raw.match(/^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) \[(\w+)\]: (.*)$/);
+            if (!m) return { ts: '', level: 'INFO', msg: raw, raw };
+            return { ts: m[1], level: m[2], msg: m[3], raw };
+        }
+
+        function renderLogLine(entry) {
+            const levelClass = {
+                'INFO': 'log-info',
+                'ERROR': 'log-error',
+                'WARN': 'log-warn',
+            }[entry.level] || 'log-info';
+
+            const el = document.createElement('div');
+            el.className = `log-line ${levelClass}`;
+            el.dataset.level = entry.level;
+            el.innerHTML = `<span class="log-ts">${entry.ts}</span> <span class="log-level">[${entry.level}]</span> <span class="log-msg">${escHtml(entry.msg)}</span>`;
+            return el;
+        }
+
+        function escHtml(s) {
+            return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function appendLog(raw) {
+            const entry = parseLine(raw);
+            allLogs.push(entry);
+
+            const viewers = [document.getElementById('logViewer'), document.getElementById('logViewerFull')];
+            viewers.forEach(v => {
+                if (!v) return;
+                const shouldAppend = currentLevel === 'all' || entry.level === currentLevel;
+                if (shouldAppend) {
+                    if (v.children.length === 1 && v.children[0].textContent.includes('Connecting'))
+                        v.innerHTML = '';
+                    v.appendChild(renderLogLine(entry));
+                    if (autoscroll) v.scrollTop = v.scrollHeight;
+                }
+                // Keep max 500 lines visible
+                while (v.children.length > 500) v.removeChild(v.firstChild);
+            });
+
+            // Parse log for signals
+            if (entry.msg.includes('Detected new manual entry')) {
+                const symM = entry.msg.match(/Detected new manual entry: (.+?) @/);
+                const priceM = entry.msg.match(/@ ([\d.]+)/);
+                if (symM) {
+                    document.getElementById('lastSignal').textContent = symM[1];
+                    document.getElementById('lastSignalSub').textContent =
+                        (priceM ? '@ ₹' + priceM[1] : '') + ' · ' + entry.ts.slice(11);
+                }
+            }
         }
 
         function clearLogs() {
-            logViewer.innerHTML = '';
+            allLogs = [];
+            ['logViewer', 'logViewerFull'].forEach(id => {
+                const v = document.getElementById(id);
+                if (v) v.innerHTML = '';
+            });
         }
 
-        socket.on('log', (data) => {
-            addLog(data);
-        });
+        function filterLogs() {
+            currentLevel = document.getElementById('logLevel').value;
+            ['logViewer', 'logViewerFull'].forEach(id => {
+                const v = document.getElementById(id);
+                if (!v) return;
+                v.innerHTML = '';
+                allLogs
+                    .filter(e => currentLevel === 'all' || e.level === currentLevel)
+                    .forEach(e => v.appendChild(renderLogLine(e)));
+                if (autoscroll) v.scrollTop = v.scrollHeight;
+            });
+        }
 
-        socket.on('status', (status) => {
-            updateStatusUI(status);
-        });
+        function toggleAutoscroll() {
+            autoscroll = !autoscroll;
+            const btn = document.getElementById('autoscrollBtn');
+            btn.textContent = autoscroll ? '↓ Auto' : '⏸ Paused';
+            btn.style.color = autoscroll ? '' : 'var(--warn)';
+        }
 
+        function downloadLogs() {
+            const blob = new Blob([allLogs.map(l => l.raw).join('\n')], { type: 'text/plain' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'bot-' + new Date().toISOString().slice(0, 10) + '.log';
+            a.click();
+        }
+
+        /* ─── Status + Controls ─────────────────────────── */
         function updateStatusUI(status) {
-            statusBadge.className = 'status-badge ' + (status === 'online' ? 'status-online' : 'status-stopped');
-            statusText.innerText = status.charAt(0).toUpperCase() + status.slice(1);
+            const val = document.getElementById('botStatusVal');
+            const sub = document.getElementById('botStatusSub');
+            const card = document.getElementById('stat-bot');
 
-            startBtn.disabled = (status === 'online');
-            stopBtn.disabled = (status !== 'online');
-            restartBtn.disabled = (status !== 'online');
+            const map = {
+                'online': { text: 'Online', sub: 'Listening for fills', cls: 'stat-online' },
+                'stopped': { text: 'Stopped', sub: 'Bot is not running', cls: 'stat-offline' },
+                'stopping': { text: 'Stopping…', sub: 'Shutting down', cls: 'stat-warn' },
+                'launching': { text: 'Starting…', sub: 'PM2 launching', cls: 'stat-warn' },
+                'errored': { text: 'Error', sub: 'Process crashed', cls: 'stat-offline' },
+            };
+            const s = map[status] || { text: status, sub: '', cls: '' };
+
+            val.textContent = s.text;
+            sub.textContent = s.sub;
+            card.className = 'stat-card ' + s.cls;
+
+            const isUp = status === 'online';
+            document.getElementById('startBtn').disabled = isUp;
+            document.getElementById('stopBtn').disabled = !isUp;
+            document.getElementById('restartBtn').disabled = !isUp;
+            document.getElementById('restartAfterAuth').disabled = !isUp;
         }
 
         async function checkStatus() {
             try {
-                const res = await fetch('/status');
-                const data = await res.json();
-                updateStatusUI(data.status);
-            } catch (err) {
-                console.error('Status check failed', err);
+                const r = await fetch('/status');
+                const d = await r.json();
+                updateStatusUI(d.status);
+            } catch (e) {
+                updateStatusUI('errored');
             }
         }
 
         async function controlBot(action) {
             try {
-                const response = await fetch('/control', {
+                const r = await fetch('/control', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ action })
                 });
-                const result = await response.json();
-                if (!result.success) {
-                    addLog(`[ERROR] Control failed: ${result.error}`);
-                }
-            } catch (err) {
-                addLog(`[ERROR] Network error: ${err.message}`);
+                const d = await r.json();
+                if (!d.success) appendLog(`${new Date().toISOString().slice(0, 19).replace('T', ' ')} [ERROR]: Control failed: ${d.error}`);
+                else setTimeout(checkStatus, 1500);
+            } catch (e) {
+                appendLog(`${new Date().toISOString().slice(0, 19).replace('T', ' ')} [ERROR]: ${e.message}`);
             }
         }
 
-        // Initial status check
-        fetch('/status')
-            .then(res => res.json())
-            .then(data => updateStatusUI(data.status))
-            .catch(err => console.error('Status check failed', err));
+        /* ─── Token display ─────────────────────────────── */
+        function loadTokenInfo() {
+            fetch('/token-info')
+                .then(r => r.json())
+                .then(d => {
+                    const short = d.token ? d.token.slice(0, 24) + '…' : 'Not set';
+                    document.getElementById('tokenDisplay').textContent = short;
+
+                    const ageText = d.age < 60 ? `${d.age}m` : `${Math.floor(d.age / 60)}h ${d.age % 60}m`;
+                    document.getElementById('tokenAge').textContent = ageText;
+                    document.getElementById('tokenAgePage').textContent = ageText;
+                    document.getElementById('tokenAgeSub').textContent = d.setAt ? 'Set at ' + d.setAt + ' (' + d.setAtDate + ')' : 'Not logged in';
+
+                    const alertDiv = document.getElementById('tokenAlert');
+                    if (d.isStale && d.token) {
+                        alertDiv.innerHTML = `
+                            <div class="alert alert-error" style="margin-bottom:20px; border-left:4px solid var(--down)">
+                                <div style="display:flex; gap:12px; align-items:center">
+                                    <div style="font-size:24px">⚠️</div>
+                                    <div>
+                                        <div style="font-weight:600; font-size:15px; color:var(--down)">Token Likely Expired</div>
+                                        <div style="font-size:13px; color:var(--muted)">This token was set on <b>${d.setAtDate}</b>. Upstox tokens usually expire daily. Please login fresh to ensure the bot remains connected.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        alertDiv.innerHTML = '';
+                    }
+                })
+                .catch(() => { });
+        }
+
+        /* ─── Config save (placeholder) ─────────────────── */
+        function saveConfig() {
+            const cfg = {
+                EXIT_OFFSET: document.getElementById('cfg-offset').value,
+                SYMBOL_FILTER: document.getElementById('cfg-symbol').value,
+                ORDER_TAG: document.getElementById('cfg-tag').value,
+                ORDER_VALIDITY: document.getElementById('cfg-validity').value,
+            };
+            fetch('/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(cfg)
+            })
+                .then(r => r.json())
+                .then(d => {
+                    if (d.success) controlBot('restart');
+                })
+                .catch(() => { });
+        }
+
+        /* ─── Socket events ─────────────────────────────── */
+        socket.on('log', appendLog);
+        socket.on('status', updateStatusUI);
+        socket.on('order', (order) => {
+            updateOrderTables(order);
+        });
+
+        /* ─── PnL & Sync ───────────────────────────────── */
+        function calcPnL(o) {
+            if (!o.entryPrice || !o.price) return 0;
+            const diff = o.price - o.entryPrice;
+            return diff * (o.qty || 0);
+        }
+
+        async function syncAllOrders() {
+            const pending = sessionOrders.filter(o => o.status === 'PENDING' || o.status === 'pending');
+            if (!pending.length) return;
+            
+            appendLog(`${new Date().toISOString().slice(0, 19).replace('T', ' ')} [INFO]: Syncing ${pending.length} pending orders with Upstox...`);
+            
+            for (const o of pending) {
+                try {
+                    const r = await fetch(`/order-status/${o.orderId}`);
+                    const d = await r.json();
+                    if (d.status === 'completed') {
+                        o.status = 'COMPLETED';
+                        o.price = d.average_price;
+                        renderAllOrders();
+                    }
+                } catch (e) {
+                    console.error('Sync error:', e);
+                }
+            }
+        }
+
+        /* ─── Order tables (session state) ─────────────── */
+        let sessionOrders = [];
+        let ordersCount = 0;
+        let entriesCount = 0;
+
+        function updateOrderTables(order) {
+            sessionOrders.unshift(order);
+            ordersCount++;
+            if (order.side === 'entry') entriesCount++;
+            document.getElementById('ordersToday').textContent = ordersCount;
+            document.getElementById('detectedEntries').textContent = entriesCount;
+            document.getElementById('totalExits').textContent = ordersCount;
+
+            renderRecentOrders();
+            renderAllOrders();
+        }
+
+        function renderRecentOrders() {
+            const tbody = document.getElementById('recentOrdersBody');
+            const recent = sessionOrders.slice(0, 8);
+            if (!recent.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty">No orders yet today</td></tr>';
+                return;
+            }
+            tbody.innerHTML = recent.map(o => `
+    <tr>
+      <td class="mono" style="font-size:11.5px">${o.symbol || '—'}</td>
+      <td><span class="pill pill-${(o.type || 'buy').toLowerCase()}">${o.type || 'SELL'}</span></td>
+      <td class="mono">${o.qty || '—'}</td>
+      <td class="mono">₹${o.price || '—'}</td>
+      <td><span class="pill pill-${(o.status || 'pending').toLowerCase()}">${o.status || 'PENDING'}</span></td>
+    </tr>`).join('');
+        }
+
+        function renderAllOrders() {
+            const tbody = document.getElementById('allOrdersBody');
+            if (!sessionOrders.length) {
+                tbody.innerHTML = '<tr><td colspan="8" class="empty">No trades recorded this session</td></tr>';
+                return;
+            }
+            tbody.innerHTML = sessionOrders.map(o => `
+    <tr>
+      <td class="mono" style="font-size:11px">${o.ts || '—'}</td>
+      <td class="mono" style="font-size:11.5px">${o.symbol || '—'}</td>
+      <td><span class="pill pill-${(o.type || 'sell').toLowerCase()}">${o.type || 'SELL'}</span></td>
+      <td class="mono">${o.qty || '—'}</td>
+      <td class="mono">₹${o.price || '—'}</td>
+      <td class="mono ${calcPnL(o) >= 0 ? 'up' : 'down'}">${o.entryPrice && o.price ? '₹' + calcPnL(o).toFixed(2) : '—'}</td>
+      <td><span class="pill pill-${(o.status || 'pending').toLowerCase()}">${o.status || 'PENDING'}</span></td>
+      <td class="mono" style="font-size:10px;color:var(--dim)">${(o.orderId || '').slice(-8) || '—'}</td>
+    </tr>`).join('');
+        }
+
+        /* ─── Init ─────────────────────────────────────── */
+        checkStatus();
+        loadTokenInfo();
+        setInterval(checkStatus, 10000);
+        setInterval(loadTokenInfo, 60000);
     </script>
 </body>
 
